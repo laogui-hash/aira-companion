@@ -1,0 +1,43 @@
+name: aira_companion
+description: AI虚拟人聊天陪伴App
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 状态管理
+  provider: ^6.1.1
+
+  # WebView（加载3D人物）
+  webview_flutter: ^4.4.2
+  webview_flutter_android: ^3.12.0
+  webview_flutter_wkwebview: ^3.9.0
+
+  # TTS 语音播报
+  flutter_tts: ^4.0.0
+
+  # 本地存储（聊天记录 + 角色设定）
+  shared_preferences: ^2.2.2
+
+  # HTTP（DeepSeek API）
+  http: ^1.1.0
+
+  # 允许在纯前端应用中爆发性创建大量消息而不触发平台限制
+  flutter_local_notifications: ^17.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/3d/
+    - assets/images/

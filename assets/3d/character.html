@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;overflow:hidden;}
+body{background:transparent;}
+canvas{display:block;}
+</style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.157.0/build/three.min.js"></script>
+<script>
+var SCHEMES = [
+  {body:0x4A90D9, head:0xF5C6A0, hair:0x2C1810},
+  {body:0xE91E63, head:0xF5C6A0, hair:0x1A1A1A},
+  {body:0x1A1A2E, head:0xE8DCC4, hair:0x0F0F23},
+  {body:0xC0392B, head:0xF5C6A0, hair:0x2C1810}
+];
+var currentScheme = 0;
+var scene = new THREE.Scene();
+scene.background = null;
+var camera = new THREE.PerspectiveCamera(35, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 1.2, 4.5);
+var renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+var light = new THREE.DirectionalLight(0xffffff, 1.0);
+light.position.set(3, 5, 4);
+scene.add(light);
+var charGroup = new THREE.Group();
+scene.add(charGroup);
+buildChar();
+
+function buildChar() {
+  while(charGroup.children.length > 0) charGroup.remove(charGroup.children[0]);
+  var s = SCHEMES[currentScheme];
+  var mBody = new THREE.MeshStandardMaterial({color:s.body, roughness:0.6});
+  var mHead = new THREE.MeshStandardMaterial({color:s.head, roughness:0.5});
+  var mHair = new THREE.MeshStandardMaterial({color:s.hair, roughness:0.8});
+  var mDark = new THREE.MeshStandardMaterial({color:0x222222});
+  // head
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.28,32,32), mHead);
+  head.position.y = 1.75;
+  charGroup.add(head);
+  // hair
+  var hair = new THREE.Mesh(new THREE.SphereGeometry(0.30,32,32), mHair);
+  hair.position.y = 2.0; hair.scale.set(1,0.65,1);
+  charGroup.add(hair);
+  // eyes
+  [-0.10, 0.10].forEach(function(x) {
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.05,16,16), new THREE.MeshStandardMaterial({color:0xffffff}));
+    eye.position.set(x, 1.78, 0.26); eye.scale.z = 0.5;
+    charGroup.add(eye);
+    var p = new THREE.Mesh(new THREE.SphereGeometry(0.028,16,16), mDark);
+    p.position.set(x, 1.78, 0.29);
+    charGroup.add(p);
+  });
+  // mouth
+  var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.10,0.03,0.01), mDark);
+  mouth.position.set(0, 1.68, 0.27); mouth.name = 'mouth';
+  charGroup.add(mouth);
+  // body
+  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.20,0.7,32), mBody);
+  body.position.y = 1.15; charGroup.add(body);
+  // neck
+  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.10,0.15,16), mHead);
+  neck.position.y = 1.50; charGroup.add(neck);
+  // arms
+  [-1, 1].forEach(function(side) {
+    var upper = new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.4,16), mBody);
+    upper.position.set(side*0.30, 1.25, 0);
+    charGroup.add(upper);
+    var lower = new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.04,0.35,16), mHead);
+    lower.position.set(side*0.30, 0.95, 0);
+    charGroup.add(lower);
+  });
+  // legs
+  [-0.09, 0.09].forEach(function(x) {
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.06,0.55,16), mBody);
+    leg.position.set(x, 0.55, 0);
+    charGroup.add(leg);
+  });
+}
+
+var clock = new THREE.Clock();
+var talking = false;
+var blinkTimer = 0;
+var isBlinking = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  var t = clock.getElapsedTime();
+  charGroup.position.y = Math.sin(t*1.5)*0.015;
+  blinkTimer += 0.016;
+  if (!isBlinking && blinkTimer > 2.5 + Math.random()*3) { isBlinking = true; blinkTimer = 0; }
+  if (isBlinking) {
+    var prog = Math.min(blinkTimer*8, 1);
+    var sc = Math.abs(Math.sin(prog * Math.PI));
+    charGroup.scale.y = sc;
+    if (blinkTimer > 0.15) { isBlinking = false; blinkTimer = 0; charGroup.scale.y = 1; }
+  }
+  var mouth = charGroup.getObjectByName('mouth');
+  if (mouth) { mouth.scale.y = talking ? (1+Math.sin(t*12)*0.8) : 1; }
+  renderer.render(scene, camera);
+}
+animate();
+
+window.setColorScheme = function(idx) { currentScheme = Math.max(0, Math.min(3, idx)); buildChar(); };
+window.setTalking = function(on) { talking = on; };
+</script>
+</body>
+</html>
